@@ -28,8 +28,8 @@ stand-ins drawn by the test, so no real app, title or broadcaster shows. To make
 
 ## Privacy policy
 
-`docs/privacy.html`, published with GitHub Pages at **https://biskyt.github.io/MyTVLauncher/privacy.html**. The site's
-home page is `docs/index.html`, at https://biskyt.github.io/MyTVLauncher/.
+`docs/privacy.html`, published with GitHub Pages at **https://theitguyglobal.github.io/MyTVLauncher/privacy.html**. The site's
+home page is `docs/index.html`, at https://theitguyglobal.github.io/MyTVLauncher/.
 
 Change the policy when the app starts to use a new kind of information, a new permission or a new network connection,
 and give it a new date.
@@ -70,15 +70,15 @@ Write it in English (United Kingdom), the listing's default language. Keep the f
 > screen at any time.
 >
 > Some TVs, Google TV among them, do not let you choose a new home screen in their settings. On those TVs, you need a
-> computer (adb) to make MyTVLauncher the home screen. The steps are at https://github.com/biskyt/MyTVLauncher.
+> computer (adb) to make MyTVLauncher the home screen. The steps are at https://github.com/TheITGuyGlobal/MyTVLauncher.
 >
-> MyTVLauncher is open source (GPL-3.0): https://github.com/biskyt/MyTVLauncher
+> MyTVLauncher is open source (GPL-3.0): https://github.com/TheITGuyGlobal/MyTVLauncher
 
 **What's new:** each release sends its own notes from CHANGELOG.md (see RELEASING.md).
 
 **Category:** *Personalization*. **Tags** (if asked): launcher, home screen, Android TV.
 
-**Contact email:** the developer account's email. **Website:** https://github.com/biskyt/MyTVLauncher
+**Contact email:** the developer account's email. **Website:** https://github.com/TheITGuyGlobal/MyTVLauncher
 
 ## Answers for Play Console
 
