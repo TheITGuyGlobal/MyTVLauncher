@@ -103,57 +103,47 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.key }}
 
-      # The upload key lives in repository secrets. Without them the build falls back to the public development key,
-      # which is fine for testing but must not be used for a real release (anyone could sign an "update").
-      # Only MYTVLAUNCHER_KEYSTORE_BASE64 and MYTVLAUNCHER_KEYSTORE_PASSWORD are needed: the key password defaults to the keystore's
-      # (keytool uses one password for both) and the alias to "mytvlauncher"; the other two secrets override them.
+      # The upload key is in the organisation's secrets: RELEASE_KEYSTORE_1_BASE64 and RELEASE_KEYSTORE_1_PASSWORD (a key
+      # that other apps share). Without them the build falls back to the public development key, which is fine for
+      # testing but must not be used for a real release (anyone could sign an "update"). The keystore must hold one
+      # key, and the key's password must be the keystore's (keytool uses one password for both).
       - name: Set up the signing key
         env:
-          KEYSTORE_BASE64: ${{ secrets.MYTVLAUNCHER_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.MYTVLAUNCHER_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.MYTVLAUNCHER_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.MYTVLAUNCHER_KEY_PASSWORD || secrets.MYTVLAUNCHER_KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_1_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_1_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             # A secret pasted with a newline at its end: the newline is not part of the password. (Through GITHUB_ENV,
             # Gradle never saw it, but keytool below would.)
             KEYSTORE_PASSWORD=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r')
-            KEY_PASSWORD=$(printf '%s' "$KEY_PASSWORD" | tr -d '\r')
-            KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '\r')
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             {
               echo "MYTVLAUNCHER_KEYSTORE=$RUNNER_TEMP/release.keystore"
               echo "MYTVLAUNCHER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-              echo "MYTVLAUNCHER_KEY_PASSWORD=$KEY_PASSWORD"
+              echo "MYTVLAUNCHER_KEY_PASSWORD=$KEYSTORE_PASSWORD"
             } >> "$GITHUB_ENV"
             echo "SIGNED_WITH=release" >> "$GITHUB_ENV"
             # A clear message before the build, in place of Gradle's "Failed to read key ... null": the aliases in the
-            # keystore (names only, no passwords), and whether the one asked for is among them.
+            # keystore (names only, no passwords).
             listing=$(keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" 2>&1 || true)
             aliases=$(printf '%s\n' "$listing" | sed -n 's/^\([^,]*\), .*PrivateKeyEntry.*$/\1/p')
             if [ -z "$aliases" ]; then
               # keytool's own message (it never shows the password), and the file's size and first bytes' type.
               printf '%s\n' "$listing" | grep -v '^Picked up' | head -5
               echo "Keystore file: $(wc -c < "$RUNNER_TEMP/release.keystore") bytes, $(file -b "$RUNNER_TEMP/release.keystore")"
-              echo "::error::The keystore did not open with MYTVLAUNCHER_KEYSTORE_PASSWORD, or it holds no key."
+              echo "::error::The keystore did not open with RELEASE_KEYSTORE_1_PASSWORD, or it holds no key."
               exit 1
             fi
-            # With no MYTVLAUNCHER_KEY_ALIAS, the keystore's only key is used.
-            if [ -z "$KEY_ALIAS" ]; then
-              if [ "$(printf '%s\n' "$aliases" | wc -l)" -ne 1 ]; then
-                echo "::error::The keystore holds more than one key: set MYTVLAUNCHER_KEY_ALIAS to one of: $(printf '%s ' $aliases)"
-                exit 1
-              fi
-              KEY_ALIAS=$aliases
-            elif ! printf '%s\n' "$aliases" | grep -Fixq -- "$KEY_ALIAS"; then
-              echo "::error::No key named as MYTVLAUNCHER_KEY_ALIAS in the keystore. Its keys: $(printf '%s ' $aliases)"
+            # The keystore's only key is used.
+            if [ "$(printf '%s\n' "$aliases" | wc -l)" -ne 1 ]; then
+              echo "::error::RELEASE_KEYSTORE_1 holds more than one key: $(printf '%s ' $aliases)"
               exit 1
             fi
-            echo "MYTVLAUNCHER_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "MYTVLAUNCHER_KEY_ALIAS=$aliases" >> "$GITHUB_ENV"
             # Reading the private key needs the key's own password: a wrong one is Gradle's "null".
-            if ! keytool -certreq -alias "$KEY_ALIAS" -keystore "$RUNNER_TEMP/release.keystore" \
-              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" > /dev/null 2>&1; then
-              echo "::error::The key did not open with MYTVLAUNCHER_KEY_PASSWORD (or, if it is not set, MYTVLAUNCHER_KEYSTORE_PASSWORD)."
+            if ! keytool -certreq -alias "$aliases" -keystore "$RUNNER_TEMP/release.keystore" \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" > /dev/null 2>&1; then
+              echo "::error::The key did not open with RELEASE_KEYSTORE_1_PASSWORD."
               exit 1
             fi
           else
