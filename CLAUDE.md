@@ -7,8 +7,9 @@ analytics. It is written in Kotlin with Compose for TV and Room.
 - Modules: `app` (Android), `core` (pure Kotlin: app order, Watch Next and channel rules, recent apps, the Home press
   log, the accent palette) and `baselineprofile` (1.4.1, as MyTVPlayer's: the baseline profile and the start-up
   benchmarks).
-- The repo is `biskyt/MyTVLauncher` on GitHub.
-- **Its look comes from MyPlexPlayer** (`biskyt/MyPlexPlayer`, the owner, 2026-11-14), which has the newest style.
+- The repo is `TheITGuyGlobal/MyTVLauncher` on GitHub. It moved from `biskyt/MyTVLauncher` (2026-12-14). GitHub
+  redirects the old name, but not the old GitHub Pages address (`biskyt.github.io/MyTVLauncher`), which now gives 404.
+- **Its look comes from MyPlexPlayer** (`TheITGuyGlobal/MyPlexPlayer`, the owner, 2026-11-14), which has the newest style.
   The theme, `TvCard` and the other parts of `ui/common/Components.kt`, `Focus.kt`, `Touch.kt`, `Keys.kt`,
   the icons' style and the test helpers in `testutil/` are copies of MyPlexPlayer's, with the package renamed.
   - Keep them as MyPlexPlayer has them, so a later style change ports across by hand. Put launcher-only parts in
@@ -21,7 +22,7 @@ See also:
 - `RELEASING.md`: signing, releases, and how to make MyTVLauncher the TV's home app.
 - `CHANGELOG.md`: what changed in each version.
 - `store/README.md`: the Google Play listing's text, graphics and form answers. The privacy policy is
-  `docs/privacy.html` (GitHub Pages, https://biskyt.github.io/MyTVLauncher/privacy.html): change it, with a new date,
+  `docs/privacy.html` (GitHub Pages, https://theitguyglobal.github.io/MyTVLauncher/privacy.html): change it, with a new date,
   when the app starts to use a new kind of information, permission or connection.
 
 ## Standing instructions from the owner
@@ -101,7 +102,7 @@ See also:
    RELEASING.md › Google Play.
 
 ## Working from a Claude Code cloud session
-- **GitHub tools:** use owner `biskyt`, repo `MyTVLauncher`.
+- **GitHub tools:** use owner `TheITGuyGlobal`, repo `MyTVLauncher`.
 - **CI results:** for each PR, call `subscribe_pr_activity` (repo `MyTVLauncher`) so its CI results wake the session.
   - Each run (CI, the emulators) reports on its own: check them all with `pull_request_read` (`get_check_runs`).
   - Keep one `send_later` check as a safety net (CI and the emulator runs take about 5 minutes). Use it alone for runs
