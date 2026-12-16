@@ -23,10 +23,10 @@ Android only installs an update if it is signed with the same key as the install
 
    | Secret | Value |
    |---|---|
-   | `RELEASE_KEYSTORE_1_BASE64` | the output of `base64 -w0 release.jks` (macOS: `base64 -i release.jks \| tr -d '\n'`) |
-   | `RELEASE_KEYSTORE_1_PASSWORD` | the keystore password |
+   | `RELEASE_KEYSTORE_2_BASE64` | the output of `base64 -w0 release.jks` (macOS: `base64 -i release.jks \| tr -d '\n'`) |
+   | `RELEASE_KEYSTORE_2_PASSWORD` | the keystore password |
 
-   This key is shared: MyTVPlayer and MyTVLauncher use key 1, and MyPlexPlayer uses key 2. The release finds the key's alias by itself. The keystore must hold one key, and
+   This key is shared: MyTVLauncher and MyPlexPlayer use key 2, and MyTVPlayer uses key 1. The release finds the key's alias by itself. The keystore must hold one key, and
    the key's password must be the keystore password (which is what `keytool` makes).
 
 Until these secrets exist, releases still build, but they are signed with the public development key and marked as test pre-releases.

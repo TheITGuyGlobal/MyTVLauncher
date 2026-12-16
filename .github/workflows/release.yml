@@ -103,14 +103,14 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.key }}
 
-      # The upload key is in the organisation's secrets: RELEASE_KEYSTORE_1_BASE64 and RELEASE_KEYSTORE_1_PASSWORD (a key
+      # The upload key is in the organisation's secrets: RELEASE_KEYSTORE_2_BASE64 and RELEASE_KEYSTORE_2_PASSWORD (a key
       # that other apps share). Without them the build falls back to the public development key, which is fine for
       # testing but must not be used for a real release (anyone could sign an "update"). The keystore must hold one
       # key, and the key's password must be the keystore's (keytool uses one password for both).
       - name: Set up the signing key
         env:
-          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_1_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_1_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_2_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_2_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             # A secret pasted with a newline at its end: the newline is not part of the password. (Through GITHUB_ENV,
@@ -131,19 +131,19 @@ jobs:
               # keytool's own message (it never shows the password), and the file's size and first bytes' type.
               printf '%s\n' "$listing" | grep -v '^Picked up' | head -5
               echo "Keystore file: $(wc -c < "$RUNNER_TEMP/release.keystore") bytes, $(file -b "$RUNNER_TEMP/release.keystore")"
-              echo "::error::The keystore did not open with RELEASE_KEYSTORE_1_PASSWORD, or it holds no key."
+              echo "::error::The keystore did not open with RELEASE_KEYSTORE_2_PASSWORD, or it holds no key."
               exit 1
             fi
             # The keystore's only key is used.
             if [ "$(printf '%s\n' "$aliases" | wc -l)" -ne 1 ]; then
-              echo "::error::RELEASE_KEYSTORE_1 holds more than one key: $(printf '%s ' $aliases)"
+              echo "::error::RELEASE_KEYSTORE_2 holds more than one key: $(printf '%s ' $aliases)"
               exit 1
             fi
             echo "MYTVLAUNCHER_KEY_ALIAS=$aliases" >> "$GITHUB_ENV"
             # Reading the private key needs the key's own password: a wrong one is Gradle's "null".
             if ! keytool -certreq -alias "$aliases" -keystore "$RUNNER_TEMP/release.keystore" \
               -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" > /dev/null 2>&1; then
-              echo "::error::The key did not open with RELEASE_KEYSTORE_1_PASSWORD."
+              echo "::error::The key did not open with RELEASE_KEYSTORE_2_PASSWORD."
               exit 1
             fi
           else
