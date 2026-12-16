@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.2
+- Recent apps open on the previous app, so OK switches between two apps.
+
 ## 1.4.1
 - Settings has Ko-fi and GitHub Sponsors links at its foot.
 - The version at the foot of Settings is no longer cut off.

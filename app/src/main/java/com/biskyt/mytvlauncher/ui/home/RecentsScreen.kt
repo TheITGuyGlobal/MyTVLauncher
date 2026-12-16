@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +53,10 @@ private sealed interface Recents {
  * The recent apps, opened by pressing Home twice (the owner, 2026-11-14). Read from Android's usage stats in the
  * background each time it opens. Without usage access, it says how to give it. Under the apps, a tile opens All apps
  * (the owner, 2026-11-15). Back goes to Home.
+ *
+ * Each opening gives the second app focus: the app used before the one just left (the owner, 2026-12-16). So a double
+ * Home press, then OK, goes back and forth between two apps. With one app, that app has focus. Each double Home press
+ * opens the screen afresh (see Screens in AppRoot.kt).
  */
 @Composable
 fun RecentsScreen(nav: Navigator) {
@@ -69,9 +75,14 @@ fun RecentsScreen(nav: Navigator) {
         if (!inFront) return@produceState
         value = withContext(Dispatchers.IO) { UsageRead(if (container.recents.allowed()) container.recents.uses() else null) }
     }
-    val recents = remember(read, labels) {
+    // The apps shown last in this opening: Back from All apps shows them at once, so that the tile used last is there
+    // for its focus to come back to, before the new read (a slow read left nothing with focus).
+    var shown by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    val recents = remember(read, labels, shown) {
         read?.let { r -> r.uses?.let { Recents.Apps(RecentApps.order(it, labels.keys)) } ?: Recents.NoAccess }
+            ?: shown?.let { Recents.Apps(it) }
     }
+    LaunchedEffect(recents) { (recents as? Recents.Apps)?.let { shown = ArrayList(it.packageNames) } }
     val first = rememberOnceFocus(ready = recents != null)
     val missing = stringResource(R.string.recents_access_missing)
     Column(Modifier.fillMaxSize().padding(horizontal = ROW_PAD), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -97,11 +108,13 @@ fun RecentsScreen(nav: Navigator) {
                     contentPadding = PaddingValues(GLOW_ROOM),
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    // The previous app: the first one is the app just left.
+                    val focused = if (r.packageNames.size > 1) 1 else 0
                     itemsIndexed(r.packageNames, key = { _, name -> name }) { i, name ->
                         AppTile(
                             name,
                             labels[name] ?: name,
-                            modifier = if (i == 0) Modifier.focusOn(first) else Modifier,
+                            modifier = if (i == focused) Modifier.focusOn(first) else Modifier,
                             onOptions = { options = apps?.firstOrNull { it.packageName == name } }
                         )
                     }

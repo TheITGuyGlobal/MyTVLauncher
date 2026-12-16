@@ -234,10 +234,23 @@ object FakeRecents : RecentsSource {
 
     override fun allowed() = allowed
 
-    override fun uses() = listOf(AppUse(FakeApps.videos.packageName, 1), AppUse(FakeApps.music.packageName, 2))
+    /** Music last, Videos before it. */
+    private val defaults = listOf(AppUse(FakeApps.videos.packageName, 1), AppUse(FakeApps.music.packageName, 2))
+
+    @Volatile var uses = defaults
+
+    /** How long a read takes, in real time (a TV's usage stats can be slow to read). */
+    @Volatile var readMs = 0L
+
+    override fun uses(): List<AppUse> {
+        if (readMs > 0) Thread.sleep(readMs)
+        return uses
+    }
 
     fun reset() {
         allowed = true
+        uses = defaults
+        readMs = 0
     }
 }
 
