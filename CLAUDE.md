@@ -197,11 +197,15 @@ See also:
   choice). The default accent became sky in 1.4.0: an accent saved by a restored backup stays as it was.
 - **Baseline profile** (1.4.1, the owner, 2026-12-12): the Benchmarks workflow (`benchmark.yml`, started by hand
   only) makes the profile on Google TV 14 (a profile needs Android 13 or later without root) and measures Home's cold
-  start on Android TV 11 and Google TV 14, without and with it. Commit its `baseline-profile` artifact to
-  `app/src/release/generated/baselineProfiles/`. Make it again after a big change to Home's start. The journey
-  (`Journeys.kt`) makes the emulator's own launcher the home app first: with MyTVLauncher as the home app, Android
-  starts it again at once when it stops, so no start-up is cold. CI's coverage report is the `ci` Kover variant (the
-  app's debug build and core), so it does not build the profile's two build types.
+  start on Android TV 11 and Google TV 14, without and with it. To ship a profile, commit its `baseline-profile`
+  artifact to `app/src/release/generated/baselineProfiles/`, and make it again after a big change to Home's start.
+  The journey (`Journeys.kt`) makes the emulator's own launcher the home app first: with MyTVLauncher as the home
+  app, Android starts it again at once when it stops, so no start-up is cold. CI's coverage report is the `ci` Kover
+  variant (the app's debug build and core), so it does not build the profile's two build types.
+  - The owner chose not to ship the profile (2026-12-12). The Benchmarks run of 2026-12-12 measured Home's cold
+    start without and with it: Android TV 11, 1,180 ms and 1,082 ms. Google TV 14, 760 ms and 735 ms.
+  - The profile made the APK 98 KB larger. The traces showed that Home's own code takes 60 to 110 ms. The rest is
+    shader set-up, which the TV caches between starts.
 - **Home rows nudge** (1.1.3, `data/HomeRowsNudge.kt`): when the TV wakes (through Speaker wake's `ACTION_SCREEN_ON`
   receiver) and when Home comes to the front, the launcher sends MyTVPlayer (1.22.0) and MyPlexPlayer (1.1.4) a direct
   broadcast, `<package>.action.REFRESH_HOME_ROWS` (with `FLAG_INCLUDE_STOPPED_PACKAGES`), 8 s later (for the network
