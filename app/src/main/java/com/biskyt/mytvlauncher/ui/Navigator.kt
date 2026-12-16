@@ -52,9 +52,17 @@ class Navigator {
         homeReset = atMs
     }
 
+    /**
+     * When the recent apps were last opened, in ms of the device's uptime: each double Home press, also when they were
+     * open already behind an app. Each opening shows them afresh (see Screens in AppRoot.kt).
+     */
+    var recentsOpened by mutableLongStateOf(0L)
+        private set
+
     /** Home was pressed twice: the recent apps over Home. */
-    fun recents() {
+    fun recents(atMs: Long = SystemClock.uptimeMillis()) {
         home()
         open(Screen.RECENTS)
+        recentsOpened = atMs
     }
 }

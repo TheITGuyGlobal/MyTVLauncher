@@ -130,6 +130,13 @@ See also:
   (`LAUNCHER`, no `LEANBACK_LAUNCHER`) is hidden from Home when first found, and once for places saved before 0.3.0
   (the setting `system_phone_apps_hidden`). The Philips TV has system set-up screens with phone entries that its own
   launcher does not show (the owner, 2026-11-14).
+- **Recent apps** (a double Home press) open with focus on the second app, the one before the app just left (1.4.2,
+  the owner, 2026-12-16): a double press, then OK, switches between two apps. With one app, it has focus. Each double
+  press opens them afresh, also when they were open already behind an app: AppRoot's `Screens` keeps their saved state
+  under the time of the press (`Navigator.recentsOpened`). Otherwise the old list and the focus saved last come back.
+  Back from All apps is the same opening: the apps shown last are saved with it (`shown`), so the All apps tile is
+  there at once for its focus to come back to. Without them, a slow usage read left nothing with focus
+  (`FakeRecents.readMs` tests this).
 - **Recent apps** (a double Home press) need usage access (`PACKAGE_USAGE_STATS`, an app op). TVs often have no screen
   for it: `adb shell appops set com.biskyt.mytvlauncher GET_USAGE_STATS allow`.
 - **Android 7 (Fire OS 6)** has no Watch Next and no app channels (Android 8 added them). `hasTvRows()`
