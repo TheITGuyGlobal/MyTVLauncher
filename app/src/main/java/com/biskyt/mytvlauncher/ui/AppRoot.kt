@@ -11,8 +11,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.biskyt.mytvlauncher.container
@@ -57,7 +59,17 @@ private fun Screens(nav: Navigator) {
     // Each screen keeps its state (its scroll, the item used last) while a screen over it is open.
     val saved = rememberSaveableStateHolder()
     val screen = nav.top
-    saved.SaveableStateProvider(screen.name) {
+    // Each double Home press opens the recent apps afresh: a new read, and focus on the previous app (the owner,
+    // 2026-12-16), not where they were left. Back from All apps keeps the same opening, and its focus.
+    val key = if (screen == Screen.RECENTS) "${screen.name}@${nav.recentsOpened}" else screen.name
+    var recentsKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(key) {
+        // Back from All apps is the same opening: only an older opening's state goes.
+        if (screen != Screen.RECENTS || recentsKey == key) return@LaunchedEffect
+        recentsKey?.let { saved.removeState(it) }
+        recentsKey = key
+    }
+    saved.SaveableStateProvider(key) {
         KeepsFocus(screen) {
             when (screen) {
                 Screen.HOME -> HomeScreen(nav)

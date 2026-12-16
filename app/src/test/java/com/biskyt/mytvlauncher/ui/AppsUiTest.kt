@@ -2,6 +2,7 @@ package com.biskyt.mytvlauncher.ui
 
 import android.content.Intent
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.biskyt.mytvlauncher.MainActivity
 import com.biskyt.mytvlauncher.container
+import com.biskyt.mytvlauncher.core.recents.AppUse
 import com.biskyt.mytvlauncher.testutil.FakeApps
 import com.biskyt.mytvlauncher.testutil.FakeRecents
 import com.biskyt.mytvlauncher.testutil.FakeWatchNext
@@ -111,6 +113,40 @@ class AppsUiTest {
     @Test
     fun `Home pressed twice opens the recent apps, most recent first`() {
         openRecents()
+        val tiles = rule.onAllNodes(hasContentDescription("Music") or hasContentDescription("Videos")).fetchSemanticsNodes()
+        assertEquals(
+            listOf("Music", "Videos"),
+            tiles.sortedBy {
+                it.boundsInRoot.left
+            }.map { it.config[SemanticsProperties.ContentDescription].single() }
+        )
+    }
+
+    @Test
+    fun `each double Home press gives the previous app focus, also with the recent apps open already`() {
+        openRecents()
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription("Music").assertIsFocused() }.isSuccess }
+        // Home twice again, with frames between the presses as on a TV: Videos, the previous app, again.
+        rule.waitAdvancingClock(stepMs = 600) { true }
+        pressHomeTwiceWithFrames()
+        rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription("Videos").assertIsFocused() }.isSuccess }
+    }
+
+    @Test
+    fun `after a switch to the previous app, the next double Home press gives the other app focus`() {
+        openRecents()
+        // Videos opened from the recent apps: it is the most recent now, and Music the previous app.
+        FakeRecents.uses = listOf(AppUse(FakeApps.music.packageName, 2), AppUse(FakeApps.videos.packageName, 3))
+        rule.waitAdvancingClock(stepMs = 600) { true }
+        pressHomeTwiceWithFrames()
+        rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription("Music").assertIsFocused() }.isSuccess }
+    }
+
+    @Test
+    fun `with one recent app, that app has focus`() {
+        FakeRecents.uses = listOf(AppUse(FakeApps.music.packageName, 2))
+        openRecents(focused = "Music")
     }
 
     @Test
@@ -120,7 +156,7 @@ class AppsUiTest {
         rule.waitForText("App info")
         assertTrue(rule.onAllNodes(hasText("Move")).fetchSemanticsNodes().isEmpty())
         rule.onNode(hasText("Remove from favourite apps")).performClick()
-        rule.waitAdvancingClock { runBlocking { rule.activity.container.db.appPlaces().all() }.any { it.label == "Music" && it.hidden } }
+        rule.waitAdvancingClock { runBlocking { rule.activity.container.db.appPlaces().all() }.any { it.label == "Videos" && it.hidden } }
     }
 
     @Test
@@ -134,6 +170,23 @@ class AppsUiTest {
     }
 
     @Test
+    fun `Back from All apps, twice, gives the All apps tile focus again, also with a slow read`() {
+        openRecents()
+        // A read slower than the few frames that the return of focus waits for its item.
+        FakeRecents.readMs = 300
+        repeat(2) {
+            press(KeyEvent.KEYCODE_DPAD_DOWN)
+            rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription("All apps").assertIsFocused() }.isSuccess }
+            press(KeyEvent.KEYCODE_DPAD_CENTER)
+            rule.waitAdvancingClock { rule.onAllNodes(hasText("Recent apps")).fetchSemanticsNodes().isEmpty() }
+            rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+            rule.waitForText("Recent apps")
+            rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription("All apps").assertIsFocused() }.isSuccess }
+            press(KeyEvent.KEYCODE_DPAD_UP)
+        }
+    }
+
+    @Test
     fun `without usage access, the recent apps say how to give it`() {
         FakeRecents.allowed = false
         rule.waitAdvancingClock { shown(FakeApps.videos.label) }
@@ -143,13 +196,20 @@ class AppsUiTest {
         rule.waitForText("appops set")
     }
 
-    /** Home pressed twice: the recent apps, with focus on the most recent, Music. */
-    private fun openRecents() {
+    /** Home pressed twice: the recent apps (Music, then Videos), with focus on the previous app, Videos. */
+    private fun openRecents(focused: String = "Videos") {
         rule.waitAdvancingClock { shown(FakeApps.videos.label) }
         pressHome()
         pressHome()
         rule.waitForText("Recent apps")
-        rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription("Music").assertIsFocused() }.isSuccess }
+        rule.waitAdvancingClock { runCatching { rule.onNodeWithContentDescription(focused).assertIsFocused() }.isSuccess }
+    }
+
+    /** Two Home presses with frames between them, as on a TV (Home shows for a moment after the first). */
+    private fun pressHomeTwiceWithFrames() {
+        pressHome()
+        repeat(3) { rule.waitAdvancingClock(stepMs = 16) { true } }
+        pressHome()
     }
 
     private fun pressHome() = rule.runOnUiThread {
