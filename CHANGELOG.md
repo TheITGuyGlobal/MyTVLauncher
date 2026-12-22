@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0
+- Continue watching can show smaller landscape cards: choose Crop, Blur or Squash in Settings › Home rows.
+
 ## 1.4.2
 - Recent apps open on the previous app, so OK switches between two apps.
 

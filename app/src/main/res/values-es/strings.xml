@@ -43,6 +43,12 @@
     <string name="rows_continue_watching_help">Elementos de otras aplicaciones para continuar. Si está desactivado, el launcher no lee ninguno.</string>
     <string name="rows_limit">Máximo de elementos</string>
     <string name="rows_limit_help">Cuántos elementos muestra Seguir viendo, los más recientes primero</string>
+    <string name="rows_wide_cards">Tarjetas horizontales</string>
+    <string name="rows_wide_cards_help">Cómo muestra Seguir viendo las imágenes horizontales</string>
+    <string name="rows_wide_full">Tamaño completo</string>
+    <string name="rows_wide_crop">Recortar</string>
+    <string name="rows_wide_blur">Difuminar</string>
+    <string name="rows_wide_squash">Comprimir</string>
     <string name="rows_apps">Aplicaciones en Seguir viendo</string>
     <string name="rows_no_apps">Ninguna aplicación tiene elementos en Seguir viendo todavía.</string>
     <string name="rows_hidden_items">Elementos ocultos: %1$d</string>

@@ -15,6 +15,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.biskyt.mytvlauncher.R
 import com.biskyt.mytvlauncher.container
+import com.biskyt.mytvlauncher.core.watchnext.WideCards
 import com.biskyt.mytvlauncher.data.hasTvRows
 import com.biskyt.mytvlauncher.ui.Navigator
 import com.biskyt.mytvlauncher.ui.Screen
@@ -27,7 +28,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Settings › Home rows (the owner, 2026-11-14). Row order first, then Continue watching on or off, the most items it
- * shows, each app that has items with its own switch, and the items hidden one by one, to show again. Then the apps'
+ * shows, how its landscape cards look, each app that has items with its own switch, and the items hidden one by one, to show again. Then the apps'
  * channel rows on or off, and each channel's switch. When a row is off, the launcher reads nothing for it from the TV
  * provider.
  */
@@ -41,8 +42,10 @@ fun HomeRowsScreen(nav: Navigator) {
     val channelsOn by container.channelsShown.collectAsState()
     val channelSwitches by remember { container.channels.switches(container.appLabels) }.collectAsState(initial = emptyList())
     val mostItems by remember { container.settings.watchNextLimit }.collectAsState(initial = null)
+    val wideCards by container.wideCards.collectAsState()
     val watch = watchOn ?: return
     val most = mostItems ?: return
+    val wide = wideCards ?: return
     val channels = channelsOn ?: return
     fun later(block: suspend () -> Unit) {
         container.appScope.launch { block() }
@@ -73,6 +76,14 @@ fun HomeRowsScreen(nav: Navigator) {
                     stringResource(R.string.rows_limit_help),
                     most.toString(),
                     { d -> later { container.settings.stepWatchNextLimit(d) } }
+                )
+            }
+            item {
+                CycleSettingRow(
+                    stringResource(R.string.rows_wide_cards),
+                    stringResource(R.string.rows_wide_cards_help),
+                    stringResource(wide.label()),
+                    { d -> later { container.settings.stepWideCards(d) } }
                 )
             }
             heading(R.string.rows_apps)
@@ -117,6 +128,13 @@ fun HomeRowsScreen(nav: Navigator) {
             }
         }
     }
+}
+
+private fun WideCards.label(): Int = when (this) {
+    WideCards.FULL -> R.string.rows_wide_full
+    WideCards.CROP -> R.string.rows_wide_crop
+    WideCards.BLUR -> R.string.rows_wide_blur
+    WideCards.SQUASH -> R.string.rows_wide_squash
 }
 
 private fun LazyListScope.heading(text: Int) = item {

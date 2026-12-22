@@ -43,6 +43,12 @@
     <string name="rows_continue_watching_help">Les éléments des autres applications à reprendre. Désactivé, le lanceur n’en lit aucun.</string>
     <string name="rows_limit">Nombre maximal d’éléments</string>
     <string name="rows_limit_help">Combien d’éléments Reprendre la lecture affiche, les plus récents en premier</string>
+    <string name="rows_wide_cards">Cartes horizontales</string>
+    <string name="rows_wide_cards_help">Comment Reprendre la lecture affiche les images horizontales</string>
+    <string name="rows_wide_full">Taille normale</string>
+    <string name="rows_wide_crop">Recadrer</string>
+    <string name="rows_wide_blur">Flouter</string>
+    <string name="rows_wide_squash">Compresser</string>
     <string name="rows_apps">Applications dans Reprendre la lecture</string>
     <string name="rows_no_apps">Aucune application n’a encore d’éléments à reprendre.</string>
     <string name="rows_hidden_items">Éléments masqués : %1$d</string>

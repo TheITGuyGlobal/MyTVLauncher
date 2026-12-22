@@ -9,6 +9,7 @@ import com.biskyt.mytvlauncher.core.keys.HomePressLog
 import com.biskyt.mytvlauncher.core.notifications.TvNotification
 import com.biskyt.mytvlauncher.core.notifications.TvNotifications
 import com.biskyt.mytvlauncher.core.watchnext.WatchNextItem
+import com.biskyt.mytvlauncher.core.watchnext.WideCards
 import com.biskyt.mytvlauncher.data.AppEntry
 import com.biskyt.mytvlauncher.data.AppIcons
 import com.biskyt.mytvlauncher.data.AppRepository
@@ -151,6 +152,9 @@ class AppContainer(
 
     /** The order of Home's rows, by key (see RowOrder): empty until the user moves one. */
     val rowOrder: StateFlow<List<String>?> = settings.rowOrder.stateIn(appScope, SharingStarted.Eagerly, null)
+
+    /** How Continue watching shows its landscape cards: null until read, so that no card changes its size at the start. */
+    val wideCards: StateFlow<WideCards?> = settings.wideCards.stateIn(appScope, SharingStarted.Eagerly, null)
 
     /** Continue watching, from the saved items (see WatchNextRepository). */
     val watchNextItems: StateFlow<List<WatchNextItem>?> = watchNext.items.stateIn(appScope, SharingStarted.Eagerly, null)

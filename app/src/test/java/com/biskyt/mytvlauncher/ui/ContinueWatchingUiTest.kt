@@ -149,6 +149,32 @@ class ContinueWatchingUiTest {
     }
 
     @Test
+    fun `Landscape cards in Home rows makes the wide cards two posters wide, and leaves the posters`() {
+        waitShown(FakeWatchNext.film.title)
+        waitShown(FakeWatchNext.episode.title)
+        val poster = width(FakeWatchNext.film.title)
+        assertEquals(331f / 124, width(FakeWatchNext.episode.title) / poster.toFloat(), 0.02f)
+        rule.onNodeWithContentDescription("Launcher settings").performClick()
+        rule.waitForText("Home rows")
+        rule.onNode(hasText("Home rows")).performClick()
+        listOf("Full size", "Crop", "Blur", "Squash").forEach {
+            rule.waitForText("◀ $it ▶")
+            rule.onNode(hasText("Landscape cards")).performClick()
+        }
+        // Round to the start, then one on.
+        rule.waitForText("◀ Full size ▶")
+        rule.onNode(hasText("Landscape cards")).performClick()
+        rule.waitForText("◀ Crop ▶")
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForText("Backup & restore")
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        waitShown(FakeWatchNext.episode.title)
+        // Two posters and the space between them.
+        assertEquals(262f / 124, width(FakeWatchNext.episode.title) / poster.toFloat(), 0.02f)
+        assertEquals(poster, width(FakeWatchNext.film.title))
+    }
+
+    @Test
     fun `without the permission, the row asks for it`() {
         FakeWatchNext.allowed = false
         rule.activityRule.scenario.recreate()
