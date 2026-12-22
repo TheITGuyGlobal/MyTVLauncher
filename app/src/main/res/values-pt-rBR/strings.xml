@@ -43,6 +43,12 @@
     <string name="rows_continue_watching_help">Itens de outros apps para continuar. Desativado, o launcher não lê nenhum.</string>
     <string name="rows_limit">Máximo de itens</string>
     <string name="rows_limit_help">Quantos itens Continuar assistindo mostra, os mais recentes primeiro</string>
+    <string name="rows_wide_cards">Cartões horizontais</string>
+    <string name="rows_wide_cards_help">Como Continuar assistindo mostra as imagens horizontais</string>
+    <string name="rows_wide_full">Tamanho normal</string>
+    <string name="rows_wide_crop">Cortar</string>
+    <string name="rows_wide_blur">Desfocar</string>
+    <string name="rows_wide_squash">Comprimir</string>
     <string name="rows_apps">Apps em Continuar assistindo</string>
     <string name="rows_no_apps">Nenhum app tem itens em Continuar assistindo ainda.</string>
     <string name="rows_hidden_items">Itens ocultos: %1$d</string>

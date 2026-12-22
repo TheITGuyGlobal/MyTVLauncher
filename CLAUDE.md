@@ -172,6 +172,11 @@ See also:
   Since 1.1.10 (the owner, 2026-11-24, as MyTVPlayer 1.36.0) every logo is on one dark, see-through card (`LOGO_TILE`),
   and a dark logo's dark parts are made white (`LogoLook.lighten`). 1.1.9's light card hid white logos, and the
   earlier mix of light and dark cards looked bad. Logos are decoded at twice the card's size, to stay sharp.
+- **Landscape cards** (1.5.0, the owner, 2026-12-22): Settings › Home rows › Landscape cards (`WideCards`) has four
+  looks for Continue watching: Full size (the default), Crop, Blur and Squash (the owner's names). The owner tests them on
+  the TV. All but Full size are two posters wide and keep the row's height. Channel rows do not change.
+  - `ui/home/WidePicture.kt` has the picture work. Blur makes one bitmap of the card's size, once for each
+    picture (`BlurredEdges`, a Coil transformation). So a card draws no more than before, also on Android 9 to 11.
 - **The focus glow** (`ui/home/FocusGlow.kt`, 0.7.0; 0.8.1: larger, with a glowing edge) grows the card with focus by
   a tenth and draws a blurred accent edge under it, in one scale of the card's drawing (no layout). In 0.8.1 the card
   grew in a layer and the glow by its own transform, and on the TV the card did not fill the glow. Home's cards turn off `TvCard`'s

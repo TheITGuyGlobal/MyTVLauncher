@@ -40,6 +40,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.biskyt.mytvlauncher.container
 import com.biskyt.mytvlauncher.core.ui.BackdropLevel
+import com.biskyt.mytvlauncher.core.ui.BoxBlur
 import com.biskyt.mytvlauncher.ui.theme.LocalAccent
 import com.biskyt.mytvlauncher.ui.theme.Palette
 import kotlinx.coroutines.Dispatchers
@@ -208,39 +209,15 @@ private suspend fun tiny(context: Context, uri: String, px: Int): Bitmap? {
  */
 private suspend fun backdrop(context: Context, uri: String): ImageBitmap? {
     val small = tiny(context, uri, BACKDROP_PX) ?: return null
-    val blurred = boxBlur(small.copy(Bitmap.Config.ARGB_8888, true))
+    val blurred = small.boxBlurred(radius = 1, passes = BLUR_PASSES)
     return Bitmap.createScaledBitmap(blurred, blurred.width * BACKDROP_UP, blurred.height * BACKDROP_UP, true).asImageBitmap()
 }
 
-/** Two passes of a 3 by 3 box blur on a small [bitmap] (some thousand pixels), in place. */
-private fun boxBlur(bitmap: Bitmap): Bitmap {
-    val w = bitmap.width
-    val h = bitmap.height
-    val pixels = IntArray(w * h)
-    repeat(BLUR_PASSES) {
-        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-        val out = IntArray(w * h)
-        for (y in 0 until h) {
-            for (x in 0 until w) {
-                var r = 0
-                var g = 0
-                var b = 0
-                var n = 0
-                for (dy in -1..1) {
-                    for (dx in -1..1) {
-                        val p = pixels[(y + dy).coerceIn(0, h - 1) * w + (x + dx).coerceIn(0, w - 1)]
-                        r += p shr 16 and 0xFF
-                        g += p shr 8 and 0xFF
-                        b += p and 0xFF
-                        n++
-                    }
-                }
-                out[y * w + x] = (0xFF shl 24) or (r / n shl 16) or (g / n shl 8) or (b / n)
-            }
-        }
-        bitmap.setPixels(out, 0, w, 0, 0, w, h)
-    }
-    return bitmap
+/** A blurred copy of a small bitmap (see [BoxBlur]). */
+internal fun Bitmap.boxBlurred(radius: Int, passes: Int): Bitmap {
+    val pixels = IntArray(width * height)
+    getPixels(pixels, 0, width, 0, 0, width, height)
+    return Bitmap.createBitmap(BoxBlur.blur(pixels, width, height, radius, passes), width, height, Bitmap.Config.ARGB_8888)
 }
 
 /** The glows' colours for [source]: from its icon or logo; null for the accent's. */

@@ -9,7 +9,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.biskyt.mytvlauncher.core.speaker.WakeDelay
 import com.biskyt.mytvlauncher.core.ui.AccentPalette
 import com.biskyt.mytvlauncher.core.ui.BackdropLevel
+import com.biskyt.mytvlauncher.core.ui.cycle
 import com.biskyt.mytvlauncher.core.watchnext.WatchNext
+import com.biskyt.mytvlauncher.core.watchnext.WideCards
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -29,7 +31,8 @@ data class SavedSettings(
     val searchApp: SearchApp = SearchApp.OFF,
     val notificationsShown: Boolean = false,
     val backdropLevel: Int = BackdropLevel.DEFAULT,
-    val watchNextLimit: Int = WatchNext.LIMIT
+    val watchNextLimit: Int = WatchNext.LIMIT,
+    val wideCards: WideCards = WideCards.FULL
 )
 
 /** The launcher's settings: the accent colour (saved as its ARGB value, as MyPlexPlayer saves it) and the rows shown. */
@@ -118,6 +121,14 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[WATCH_NEXT_LIMIT] = WatchNext.stepLimit(it[WATCH_NEXT_LIMIT] ?: WatchNext.LIMIT, step) }
     }
 
+    /** How Continue watching shows its landscape cards (Settings › Home rows). At full size by default. */
+    val wideCards: Flow<WideCards> = context.dataStore.data.map { WideCards.fromKey(it[WIDE_CARDS]) }.distinctUntilChanged()
+
+    /** Steps the choice from its saved value in one change, so that quick presses each count. */
+    suspend fun stepWideCards(step: Int) {
+        context.dataStore.edit { it[WIDE_CARDS] = WideCards.entries.cycle(WideCards.fromKey(it[WIDE_CARDS]), step).key }
+    }
+
     suspend fun setSpeakerWake(on: Boolean) {
         context.dataStore.edit { it[SPEAKER_WAKE] = on }
     }
@@ -138,7 +149,8 @@ class SettingsRepository(private val context: Context) {
         searchApp.first(),
         notificationsShown.first(),
         backdropLevel.first(),
-        watchNextLimit.first()
+        watchNextLimit.first(),
+        wideCards.first()
     )
 
     /**
@@ -158,6 +170,7 @@ class SettingsRepository(private val context: Context) {
             it[NOTIFICATIONS_SHOWN] = saved.notificationsShown
             it[BACKDROP_LEVEL] = saved.backdropLevel
             it[WATCH_NEXT_LIMIT] = saved.watchNextLimit
+            it[WIDE_CARDS] = saved.wideCards.key
             it[SYSTEM_PHONE_APPS_HIDDEN] = true
         }
     }
@@ -180,5 +193,6 @@ class SettingsRepository(private val context: Context) {
         val NOTIFICATIONS_SHOWN = booleanPreferencesKey("notifications_shown")
         val BACKDROP_LEVEL = intPreferencesKey("backdrop_level")
         val WATCH_NEXT_LIMIT = intPreferencesKey("watch_next_limit")
+        val WIDE_CARDS = stringPreferencesKey("wide_cards")
     }
 }

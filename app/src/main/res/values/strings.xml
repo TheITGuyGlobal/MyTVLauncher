@@ -51,6 +51,12 @@
     <string name="rows_continue_watching_help">Other apps’ items to carry on with. When it is off, the launcher reads none.</string>
     <string name="rows_limit">Most items</string>
     <string name="rows_limit_help">How many items Continue watching shows, newest first</string>
+    <string name="rows_wide_cards">Landscape cards</string>
+    <string name="rows_wide_cards_help">How Continue watching shows landscape pictures</string>
+    <string name="rows_wide_full">Full size</string>
+    <string name="rows_wide_crop">Crop</string>
+    <string name="rows_wide_blur">Blur</string>
+    <string name="rows_wide_squash">Squash</string>
     <string name="rows_apps">Apps in Continue watching</string>
     <string name="rows_no_apps">No app has Continue watching items yet.</string>
     <string name="rows_hidden_items">Hidden items: %1$d</string>

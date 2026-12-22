@@ -60,6 +60,7 @@ import com.biskyt.mytvlauncher.R
 import com.biskyt.mytvlauncher.container
 import com.biskyt.mytvlauncher.core.rows.RowOrder
 import com.biskyt.mytvlauncher.core.watchnext.WatchNextItem
+import com.biskyt.mytvlauncher.core.watchnext.WideCards
 import com.biskyt.mytvlauncher.data.AppEntry
 import com.biskyt.mytvlauncher.data.SearchApp
 import com.biskyt.mytvlauncher.data.TvListings
@@ -104,11 +105,12 @@ fun HomeScreen(nav: Navigator) {
     }
     var options by remember { mutableStateOf<ItemChoice?>(null) }
     val savedOrder by container.rowOrder.collectAsState()
+    val wideCards by container.wideCards.collectAsState()
     // Drawn once every saved list is read (from Room, and the settings that the accent colour waits for already).
     val appList = apps
     val watch = items
     val on = rowOn
-    val ready = listOf(appList, watch, on, savedOrder).all { it != null } && channelRowsRead(channelsOn, channels)
+    val ready = listOf(appList, watch, on, savedOrder, wideCards).all { it != null } && channelRowsRead(channelsOn, channels)
     // The permission is asked for while either row that needs it is on.
     val askFirst = (on == true || channelsOn == true) && !allowed
     val watchRow = on == true && allowed && !watch.isNullOrEmpty()
@@ -158,7 +160,7 @@ fun HomeScreen(nav: Navigator) {
                                 RowOrder.WATCH_NEXT -> if (askFirst) {
                                     AllowRow(focus) { ask.launch(TvListings.PERMISSION) }
                                 } else {
-                                    ContinueWatchingRow(watch.orEmpty(), focus) {
+                                    ContinueWatchingRow(watch.orEmpty(), wideCards ?: WideCards.FULL, focus) {
                                         options = context.itemOptions(it)
                                     }
                                 }

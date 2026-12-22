@@ -6,6 +6,7 @@ import com.biskyt.mytvlauncher.core.speaker.WakeDelay
 import com.biskyt.mytvlauncher.core.ui.AccentPalette
 import com.biskyt.mytvlauncher.core.ui.BackdropLevel
 import com.biskyt.mytvlauncher.core.watchnext.WatchNext
+import com.biskyt.mytvlauncher.core.watchnext.WideCards
 import com.biskyt.mytvlauncher.data.db.AppPlaceRow
 import com.biskyt.mytvlauncher.data.db.HiddenRow
 import com.biskyt.mytvlauncher.data.db.LauncherDatabase
@@ -44,6 +45,7 @@ data class Backup(val createdAt: Long, val settings: SavedSettings, val places: 
                 .put("notificationsShown", settings.notificationsShown)
                 .put("backdropLevel", settings.backdropLevel)
                 .put("watchNextLimit", settings.watchNextLimit)
+                .put("wideCards", settings.wideCards.key)
         )
         .put(
             "apps",
@@ -94,7 +96,9 @@ data class Backup(val createdAt: Long, val settings: SavedSettings, val places: 
                         // Since 1.1.2: an older backup restores the default.
                         backdropLevel = BackdropLevel.valid(settings.optInt("backdropLevel", BackdropLevel.DEFAULT)),
                         // Since 1.1.11: an older backup restores the default.
-                        watchNextLimit = WatchNext.validLimit(settings.optInt("watchNextLimit", WatchNext.LIMIT))
+                        watchNextLimit = WatchNext.validLimit(settings.optInt("watchNextLimit", WatchNext.LIMIT)),
+                        // Since 1.5.0: an older backup restores full size cards.
+                        wideCards = WideCards.fromKey(settings.optString("wideCards"))
                     ),
                     places = root.getJSONArray("apps").objects().map {
                         AppPlace(it.getString("packageName"), it.getInt("position"), it.getBoolean("hidden"))

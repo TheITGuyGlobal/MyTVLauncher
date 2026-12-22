@@ -23,9 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -40,11 +38,14 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowRgb565
+import coil3.request.transformations
+import coil3.size.Scale
 import com.biskyt.mytvlauncher.R
 import com.biskyt.mytvlauncher.container
 import com.biskyt.mytvlauncher.core.channels.AppChannel
 import com.biskyt.mytvlauncher.core.watchnext.CardShape
 import com.biskyt.mytvlauncher.core.watchnext.WatchNextItem
+import com.biskyt.mytvlauncher.core.watchnext.WideCards
 import com.biskyt.mytvlauncher.data.TvListings
 import com.biskyt.mytvlauncher.openApp
 import com.biskyt.mytvlauncher.openOrSay
@@ -60,16 +61,17 @@ import com.biskyt.mytvlauncher.ui.common.TvCard
 import com.biskyt.mytvlauncher.ui.common.rememberFirstFocus
 import com.biskyt.mytvlauncher.ui.theme.LocalAccent
 import com.biskyt.mytvlauncher.ui.theme.Palette
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
  * Continue watching: other apps' Watch Next items, newest first. A poster card for an item with a 2:3 picture, else
  * a wide card (the owner, 2026-11-14), each with its progress and its app's icon. OK opens the item; holding OK (or
- * Menu) opens its options. The first card has focus first.
+ * Menu) opens its options. The first card has focus first. [wideCards] is how the wide cards look.
  */
 @Composable
-fun ContinueWatchingRow(items: List<WatchNextItem>, firstFocus: FocusRequester?, onOptions: (WatchNextItem) -> Unit) =
-    CardRow(stringResource(R.string.home_continue_watching), null, items, firstFocus, CardSize.FULL, onOptions)
+fun ContinueWatchingRow(items: List<WatchNextItem>, wideCards: WideCards, firstFocus: FocusRequester?, onOptions: (WatchNextItem) -> Unit) =
+    CardRow(stringResource(R.string.home_continue_watching), null, items, firstFocus, CardSize.FULL, onOptions, wideCards)
 
 /**
  * An app's channel row (the owner, 2026-11-14): its items as Continue watching shows them, at half the size (the owner,
@@ -89,7 +91,8 @@ private fun CardRow(
     items: List<WatchNextItem>,
     firstFocus: FocusRequester?,
     size: CardSize,
-    onOptions: (WatchNextItem) -> Unit
+    onOptions: (WatchNextItem) -> Unit,
+    wideCards: WideCards = WideCards.FULL
 ) {
     Column {
         if (subtitle == null) {
@@ -111,10 +114,11 @@ private fun CardRow(
             back.row,
             state = list,
             contentPadding = ROW_ROOM,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(GAP)
         ) {
             itemsIndexed(items, key = { _, item -> item.key }) { i, item ->
-                WatchNextCard(item, size, { onOptions(item) }, back.item(i, if (i == 0) Modifier.focusOn(firstFocus) else Modifier))
+                val focus = Modifier.focusOn(firstFocus.takeIf { i == 0 })
+                WatchNextCard(item, size, wideCards, { onOptions(item) }, back.item(i, focus))
             }
         }
     }
@@ -139,10 +143,12 @@ fun AllowRow(firstFocus: FocusRequester?, onAsk: () -> Unit) {
 }
 
 @Composable
-private fun WatchNextCard(item: WatchNextItem, size: CardSize, onOptions: () -> Unit, modifier: Modifier = Modifier) {
+private fun WatchNextCard(item: WatchNextItem, size: CardSize, wideCards: WideCards, onOptions: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val scale = if (item.shape == CardShape.POSTER) size.posterScale else size.scale
-    val width = (if (item.shape == CardShape.POSTER) POSTER else WIDE) * scale
+    val poster = item.shape == CardShape.POSTER
+    val scale = if (poster) size.posterScale else size.scale
+    val wide = if (wideCards == WideCards.FULL) WIDE else TWO_POSTERS
+    val width = (if (poster) POSTER else wide) * scale
     val height = HEIGHT * scale
     val textStyle = size.titleStyle()
     val notOpened = stringResource(R.string.home_app_not_opened, item.title)
@@ -173,7 +179,7 @@ private fun WatchNextCard(item: WatchNextItem, size: CardSize, onOptions: () -> 
                 if (item.shape == CardShape.LOGO) {
                     LogoPicture(item.pictureUri, width, height, placeholder)
                 } else {
-                    Picture(item.pictureUri, width, height, placeholder)
+                    Picture(item.pictureUri, width, height, if (poster) WideCards.FULL else wideCards, placeholder)
                 }
                 // The bar and the badge follow the card's own size (a poster's or a wide card's). With progress, the
                 // app's icon sits above the bar, not on it.
@@ -248,24 +254,41 @@ private const val MINUTES_PER_HOUR = 60
 /**
  * The item's picture, decoded at the card's size (not the app's full size), with [placeholder] until it loads, or if it
  * has none or fails (as MyPlexPlayer's ImageWithInitials). A picture about the card's shape is cropped to fill it, and
- * one of another shape is scaled to fit, whole (see [fitsWhole]). A TV channel's logo is a LogoPicture.
+ * one of another shape is scaled to fit, whole (see [fitsWhole]). [look] is how a wide card two posters wide shows it. A
+ * TV channel's logo is a LogoPicture.
  */
 @Composable
-private fun Picture(uri: String?, width: Dp, height: Dp, placeholder: @Composable () -> Unit) {
+private fun Picture(uri: String?, width: Dp, height: Dp, look: WideCards, placeholder: @Composable () -> Unit) {
     var loaded by remember(uri) { mutableStateOf(false) }
     if (!loaded) placeholder()
     if (uri == null) return
     val context = LocalContext.current
     val density = LocalDensity.current
-    val request = remember(uri, width, height) {
+    val request = remember(uri, width, height, look) {
         with(density) {
-            ImageRequest.Builder(context).data(uri).size(width.roundToPx(), height.roundToPx()).allowRgb565(true).build()
+            val w = width.roundToPx()
+            val h = height.roundToPx()
+            val request = ImageRequest.Builder(context).data(uri).allowRgb565(true)
+            when (look) {
+                WideCards.FULL -> request.size(w, h)
+                // As for a full size card, so that the picture stays sharp.
+                WideCards.CROP, WideCards.SQUASH -> request.size((h * WIDE_ASPECT).roundToInt(), h)
+                // The whole picture is as wide as the card. FILL: a 4:3 picture is cropped to that width, not fitted.
+                WideCards.BLUR ->
+                    request.size(w, (w / WIDE_ASPECT).roundToInt()).scale(Scale.FILL).transformations(BlurredEdges(w, h))
+            }.build()
         }
     }
     AsyncImage(
         request,
         contentDescription = null,
-        contentScale = CropOrFit,
+        contentScale = when (look) {
+            WideCards.FULL -> OwnShape
+            WideCards.CROP -> Cropped
+            // The card's own shape already (see BlurredEdges).
+            WideCards.BLUR -> ContentScale.Fit
+            WideCards.SQUASH -> Squashed
+        },
         onSuccess = { loaded = true },
         modifier = Modifier.fillMaxSize()
     )
@@ -344,13 +367,9 @@ internal fun fitsWhole(pictureAspect: Float, cardAspect: Float): Boolean = (pict
 
 private val CROP_RANGE = 0.7f..1.43f
 
-/** Crops a picture about the card's shape to fill it, and fits one of another shape whole, when the card is laid out. */
-private object CropOrFit : ContentScale {
-    override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor {
-        val whole = srcSize.height > 0f && dstSize.height > 0f && fitsWhole(srcSize.width / srcSize.height, dstSize.width / dstSize.height)
-        return (if (whole) ContentScale.Fit else ContentScale.Crop).computeScaleFactor(srcSize, dstSize)
-    }
-}
+private val OwnShape = CardScale()
+private val Cropped = CardScale(WIDE_ASPECT)
+private val Squashed = CardScale(WIDE_ASPECT, squash = true)
 
 /**
  * The cards' size: Continue watching's, or the channel rows' smaller size, with smaller text. A poster in a channel row
@@ -368,3 +387,9 @@ private enum class CardSize(val scale: Float, val posterScale: Float) {
 private val POSTER = 124.dp
 private val WIDE = 331.dp
 private val HEIGHT = 186.dp
+
+/** The space between a row's cards. */
+private val GAP = 14.dp
+
+/** A smaller wide card is as wide as two posters with the space between them, so that the row's columns stay in line. */
+private val TWO_POSTERS = POSTER * 2 + GAP
