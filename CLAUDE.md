@@ -173,8 +173,9 @@ See also:
   and a dark logo's dark parts are made white (`LogoLook.lighten`). 1.1.9's light card hid white logos, and the
   earlier mix of light and dark cards looked bad. Logos are decoded at twice the card's size, to stay sharp.
 - **Landscape cards** (1.5.0, the owner, 2026-12-22): Settings › Home rows › Landscape cards (`WideCards`) has four
-  looks for Continue watching: Full size (the default), Crop, Blur and Squash (the owner's names). The owner tests them on
-  the TV. All but Full size are two posters wide and keep the row's height. Channel rows do not change.
+  looks for Continue watching: Full size, Crop, Blur and Squash (the owner's names). Squash is the default since 1.5.1
+  (`WideCards.DEFAULT`; the owner, 2026-12-27, after a test on the TV). All but Full size are two posters wide and
+  keep the row's height. Channel rows do not change.
   - `ui/home/WidePicture.kt` has the picture work. Blur makes one bitmap of the card's size, once for each
     picture (`BlurredEdges`, a Coil transformation). So a card draws no more than before, also on Android 9 to 11.
 - **The focus glow** (`ui/home/FocusGlow.kt`, 0.7.0; 0.8.1: larger, with a glowing edge) grows the card with focus by

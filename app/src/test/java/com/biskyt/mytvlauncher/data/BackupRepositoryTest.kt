@@ -61,7 +61,7 @@ class BackupRepositoryTest {
         assertEquals(5, settings.speakerWakeDelay)
         assertEquals(35, settings.backdropLevel)
         assertEquals(25, settings.watchNextLimit)
-        assertEquals(WideCards.BLUR, settings.wideCards)
+        assertEquals(WideCards.CROP, settings.wideCards)
         assertEquals(SearchApp.MY_PLEX_PLAYER, settings.searchApp)
         assertEquals(listOf("Videos", "Music", "Settings"), shownApps())
         assertEquals(
@@ -81,8 +81,8 @@ class BackupRepositoryTest {
         assertEquals(WatchNext.LIMIT, limitIn(""))
         assertEquals(WatchNext.LIMIT, limitIn(",\"watchNextLimit\":21"))
         assertEquals(15, limitIn(",\"watchNextLimit\":15"))
-        assertEquals(WideCards.FULL, settingsIn("").wideCards)
-        assertEquals(WideCards.FULL, settingsIn(",\"wideCards\":\"round\"").wideCards)
+        assertEquals(WideCards.SQUASH, settingsIn("").wideCards)
+        assertEquals(WideCards.SQUASH, settingsIn(",\"wideCards\":\"round\"").wideCards)
     }
 
     @Test

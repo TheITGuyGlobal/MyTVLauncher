@@ -160,7 +160,7 @@ fun HomeScreen(nav: Navigator) {
                                 RowOrder.WATCH_NEXT -> if (askFirst) {
                                     AllowRow(focus) { ask.launch(TvListings.PERMISSION) }
                                 } else {
-                                    ContinueWatchingRow(watch.orEmpty(), wideCards ?: WideCards.FULL, focus) {
+                                    ContinueWatchingRow(watch.orEmpty(), wideCards ?: WideCards.DEFAULT, focus) {
                                         options = context.itemOptions(it)
                                     }
                                 }
