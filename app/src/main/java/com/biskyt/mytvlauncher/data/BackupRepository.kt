@@ -97,7 +97,7 @@ data class Backup(val createdAt: Long, val settings: SavedSettings, val places: 
                         backdropLevel = BackdropLevel.valid(settings.optInt("backdropLevel", BackdropLevel.DEFAULT)),
                         // Since 1.1.11: an older backup restores the default.
                         watchNextLimit = WatchNext.validLimit(settings.optInt("watchNextLimit", WatchNext.LIMIT)),
-                        // Since 1.5.0: an older backup restores full size cards.
+                        // Since 1.5.0: an older backup restores the default.
                         wideCards = WideCards.fromKey(settings.optString("wideCards"))
                     ),
                     places = root.getJSONArray("apps").objects().map {

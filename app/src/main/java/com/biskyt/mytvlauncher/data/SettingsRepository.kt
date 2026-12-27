@@ -32,7 +32,7 @@ data class SavedSettings(
     val notificationsShown: Boolean = false,
     val backdropLevel: Int = BackdropLevel.DEFAULT,
     val watchNextLimit: Int = WatchNext.LIMIT,
-    val wideCards: WideCards = WideCards.FULL
+    val wideCards: WideCards = WideCards.DEFAULT
 )
 
 /** The launcher's settings: the accent colour (saved as its ARGB value, as MyPlexPlayer saves it) and the rows shown. */
@@ -121,7 +121,7 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[WATCH_NEXT_LIMIT] = WatchNext.stepLimit(it[WATCH_NEXT_LIMIT] ?: WatchNext.LIMIT, step) }
     }
 
-    /** How Continue watching shows its landscape cards (Settings › Home rows). At full size by default. */
+    /** How Continue watching shows its landscape cards (Settings › Home rows, see [WideCards.DEFAULT]). */
     val wideCards: Flow<WideCards> = context.dataStore.data.map { WideCards.fromKey(it[WIDE_CARDS]) }.distinctUntilChanged()
 
     /** Steps the choice from its saved value in one change, so that quick presses each count. */

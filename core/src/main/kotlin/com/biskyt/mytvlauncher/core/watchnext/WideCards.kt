@@ -19,6 +19,9 @@ enum class WideCards(val key: String) {
     SQUASH("squash");
 
     companion object {
-        fun fromKey(key: String?): WideCards = entries.firstOrNull { it.key == key } ?: FULL
+        /** The owner's choice after a test on the TV (2026-12-27). It was [FULL] in 1.5.0. */
+        val DEFAULT = SQUASH
+
+        fun fromKey(key: String?): WideCards = entries.firstOrNull { it.key == key } ?: DEFAULT
     }
 }

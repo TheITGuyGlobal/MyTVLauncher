@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1
+- Continue watching’s landscape cards are now smaller by default (Squash).
+
 ## 1.5.0
 - Continue watching can show smaller landscape cards: choose Crop, Blur or Squash in Settings › Home rows.
 
