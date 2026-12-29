@@ -20,6 +20,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 
 /**
  * The BBC's own iPlayer website in Android's own browser view, with nothing changed: the user signs in and plays on the
@@ -35,6 +36,8 @@ class WebActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var last = ""
     private var lastAt = 0L
+    private var lastPlace = 0
+    private var played = 0
     private val failures = mutableSetOf<String>()
 
     private val look = object : Runnable {
@@ -49,8 +52,24 @@ class WebActivity : Activity() {
                     last = still
                     lastAt = time
                 }
+                countPlay(found)
             }
             handler.postDelayed(this, 5_000)
+        }
+    }
+
+    /** Counts the looks in which the video moved on. After a minute of play, the check is done. */
+    private fun countPlay(found: String?) {
+        val place = found?.let { Regex("\"at\":(\\d+)").find(it) }?.groupValues?.get(1)?.toInt() ?: return
+        if (place > lastPlace) {
+            played++
+            // At each look: a trailer on another page can play first.
+            Run.episodeIn(web.url)?.let { with(Run) { applicationContext.episode = it } }
+        }
+        lastPlace = place
+        if (played >= ENOUGH && !isFinishing) {
+            Toast.makeText(this, "The website check is done", Toast.LENGTH_LONG).show()
+            finish()
         }
     }
 
@@ -131,6 +150,8 @@ class WebActivity : Activity() {
     }
 
     override fun onDestroy() {
+        val result = if (played >= ENOUGH) "plays, and the app sees its place" else "ended after $played looks with play"
+        Report.add(this, "RESULT website: $result")
         root.removeView(web)
         web.destroy()
         super.onDestroy()
@@ -181,6 +202,8 @@ class WebActivity : Activity() {
     }
 
     private companion object {
+        /** The looks with play that are enough: a minute. */
+        const val ENOUGH = 12
         const val PLACE_EVERY_MS = 30_000L
 
         /** The largest video on the page, also inside web components, and the frames that the page cannot look into. */

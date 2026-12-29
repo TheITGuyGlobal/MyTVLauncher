@@ -40,12 +40,7 @@ class Listener : NotificationListenerService() {
     }
 
     private fun note() {
-        val sessions = try {
-            getSystemService(MediaSessionManager::class.java).getActiveSessions(name(this))
-        } catch (e: SecurityException) {
-            changed("access", "Media sessions refused: ${e.message}")
-            return
-        }
+        val sessions = sessions(this)
         changed("count", "Media sessions now: ${sessions.map { it.packageName }}")
         val positionDue = SystemClock.elapsedRealtime() - lastPositionAt > POSITION_EVERY_MS
         if (positionDue) lastPositionAt = SystemClock.elapsedRealtime()
@@ -73,10 +68,17 @@ class Listener : NotificationListenerService() {
         fun setRecordingSince(context: Context, at: Long) =
             context.getSharedPreferences(PREFS, 0).edit().putLong(SINCE, at).apply()
 
+        /** The players now; none without notification access. */
+        fun sessions(context: Context): List<MediaController> = try {
+            context.getSystemService(MediaSessionManager::class.java).getActiveSessions(name(context))
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+
         fun name(context: Context) = ComponentName(context, Listener::class.java)
 
         /** The place now: a session gives a place and the time of it, not a place that moves. */
-        private fun position(state: PlaybackState?): String {
+        fun position(state: PlaybackState?): String {
             state ?: return "none"
             val since = if (state.state == PlaybackState.STATE_PLAYING && state.lastPositionUpdateTime > 0) {
                 ((SystemClock.elapsedRealtime() - state.lastPositionUpdateTime) * state.playbackSpeed).toLong()
@@ -86,7 +88,7 @@ class Listener : NotificationListenerService() {
             return "${(state.position + since) / 1000} s"
         }
 
-        private fun describe(s: MediaController): String = buildString {
+        fun describe(s: MediaController): String = buildString {
             append("SESSION ${s.packageName} tag=${s.tag} opens=${s.sessionActivity != null}\n")
             append("    state=${s.playbackState?.state} (3 is playing, 2 is paused) actions=${s.playbackState?.actions}\n")
             val meta = s.metadata
