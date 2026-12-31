@@ -71,6 +71,25 @@ class HomeFixesUiTest {
     }
 
     @Test
+    fun `a channel with no items yet can be turned on, and its row comes to Home with its first item`() {
+        val empty = FakeChannels.extra.copy(items = emptyList())
+        FakeChannels.channels = listOf(FakeChannels.films, empty)
+        val container = rule.activity.container
+        runBlocking { container.channels.read() }
+        rule.waitAdvancingClock { shown(FakeChannels.films.items.single().title) }
+        rule.onNodeWithContentDescription("Launcher settings").performClick()
+        rule.onNode(hasText("Home rows")).performClick()
+        rule.waitForText("More films")
+        rule.onNode(hasText("More films")).performClick()
+        rule.waitAdvancingClock { runBlocking { container.db.hidden().all() }.any { it.key == empty.id.toString() } }
+        // Nothing on Home while it is empty.
+        assertEquals(listOf(FakeChannels.films.id), container.channelRows.value.orEmpty().map { it.id })
+        FakeChannels.channels = listOf(FakeChannels.films, FakeChannels.extra)
+        runBlocking { container.channels.read() }
+        rule.waitAdvancingClock { container.channelRows.value.orEmpty().any { it.id == empty.id && it.items.size == 1 } }
+    }
+
+    @Test
     fun `channel posters are three quarters the size of Continue watching's`() {
         val film = FakeChannels.films.items.single().title
         rule.waitAdvancingClock { shown(film) && shown(FakeWatchNext.film.title) }

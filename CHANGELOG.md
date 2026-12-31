@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2
+- Settings › Home rows also lists an app's rows that have nothing in them yet.
+
 ## 1.5.1
 - Continue watching’s landscape cards are now smaller by default (Squash).
 
