@@ -151,6 +151,8 @@ See also:
 - **App channels:** an app can have many preview channels, and the TV marks as browsable only those that its own
   launcher shows (one for each app at first). The launcher reads them all: a browsable channel is on until the user
   turns it off, another is off until the user turns it on (`HiddenKind.CHANNEL` and `CHANNEL_ON`, `Channels.shown`).
+  A channel with no items is in Settings › Home rows too, and not on Home (1.5.2, the owner, 2026-12-31: MyTVPlayer's
+  New episodes is often empty). It is saved as one `ChannelItemRow` with no title (`EMPTY`).
 - **Scrolling:** on a TV, Compose keeps the item with focus about a third of the way across a list. `KeepInViewSpec`
   (ui/home/RowScroll.kt, set in `AppRoot`) scrolls only as far as needed, so Up and Down between rows do not make
   them jump (the owner, 2026-11-14). Move mode keeps the moved item in view itself (`AppMove`, `keepInView`).

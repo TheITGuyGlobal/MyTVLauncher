@@ -9,6 +9,7 @@ import android.provider.BaseColumns
 import androidx.annotation.RequiresApi
 import com.biskyt.mytvlauncher.core.channels.AppChannel
 import com.biskyt.mytvlauncher.core.channels.Channels
+import com.biskyt.mytvlauncher.core.watchnext.CardShape
 import com.biskyt.mytvlauncher.core.watchnext.WatchNextItem
 import com.biskyt.mytvlauncher.data.db.ChannelItemDao
 import com.biskyt.mytvlauncher.data.db.ChannelItemRow
@@ -125,7 +126,20 @@ private fun Cursor.toPreviewChannel(): AppChannel? {
     )
 }
 
+/**
+ * A channel with no items now has one row, [EMPTY], so that Settings › Home rows lists it (the owner, 2026-12-31: the
+ * user can turn on MyTVPlayer's New episodes before there are any). Home does not show it (see Channels.select).
+ */
 private fun List<AppChannel>.toRows(): List<ChannelItemRow> = flatMapIndexed { c, channel ->
+    if (channel.items.isEmpty() && channel.name.isNotBlank()) {
+        return@flatMapIndexed listOf(
+            ChannelItemRow(
+                "${channel.id}/$EMPTY", channel.id, channel.name, c, channel.packageName, title = "", subtitle = null,
+                pictureUri = null, shape = CardShape.POSTER, progress = null, position = EMPTY, intentUri = null,
+                channelBrowsable = channel.browsable
+            )
+        )
+    }
     Channels.order(channel.items).mapIndexed { i, item ->
         ChannelItemRow(
             "${channel.id}/${item.key}", channel.id, channel.name, c, item.packageName, item.title, item.subtitle,
@@ -134,13 +148,16 @@ private fun List<AppChannel>.toRows(): List<ChannelItemRow> = flatMapIndexed { c
     }
 }
 
+/** The position (and the key's end) of the row of a channel with no items. */
+private const val EMPTY = -1
+
 private fun List<ChannelItemRow>.toChannels(): List<AppChannel> = groupBy { it.channelId }.values.map { rows ->
     val first = rows.first()
     AppChannel(
         first.channelId,
         first.packageName,
         first.channelName,
-        rows.map {
+        rows.filter { it.position != EMPTY }.map {
             // The saved key starts with the channel's id, because one item can be in two channels. The card has the
             // app's own key.
             val key = it.key.removePrefix("${it.channelId}/")
